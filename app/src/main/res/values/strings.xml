@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name" translatable="false">LyriWay</string>
+    <string name="access_explanation">Allow notification access so LyriWay can identify the current track and playback position while this screen is visible. Android grants broad notification access. LyriWay uses media sessions and ignores notification contents.</string>
+    <string name="open_settings">Open notification access</string>
+    <string name="settings_unavailable">Open Settings and search for Notification access.</string>
+    <string name="connecting">Waiting for Android to connect the listener…</string>
+    <string name="no_media">No active track detected</string>
+    <string name="incomplete">The player did not provide a title and artist.</string>
+    <string name="playing">Playing</string>
+    <string name="paused">Paused</string>
+    <string name="buffering">Buffering</string>
+    <string name="stopped">Stopped</string>
+    <string name="unknown">Unknown</string>
+    <string name="position_ms">Reported position: %1$d ms</string>
+    <string name="unknown_position">Position unavailable</string>
+    <string name="duration_ms">Duration: %1$d ms</string>
+    <string name="refresh">Refresh snapshot</string>
 </resources>
