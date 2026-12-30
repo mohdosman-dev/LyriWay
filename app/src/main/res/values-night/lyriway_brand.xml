@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lyriway_splash_background">#10182D</color>
+    <item name="lyriway_logo" type="drawable">@drawable/lyriway_logo_dark</item>
+</resources>
