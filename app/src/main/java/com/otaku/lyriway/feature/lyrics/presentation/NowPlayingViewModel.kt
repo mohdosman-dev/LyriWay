@@ -29,6 +29,10 @@ internal class NowPlayingViewModel(
     private val effects = Channel<NowPlayingEvent>(Channel.CONFLATED)
     val events = effects.receiveAsFlow()
 
+    // Retain only the access history needed for the revoked copy across stops.
+    var hasObservedAccess = false
+        private set
+
     private var observation: Job? = null
     private var session: CoroutineScope? = null
     private var request: Job? = null
@@ -63,6 +67,7 @@ internal class NowPlayingViewModel(
         observation = viewModelScope.launch {
             observer.observe().collect { media ->
                 if (!isActive) return@collect
+                if (media != MediaState.PermissionRequired) hasObservedAccess = true
                 when (media) {
                     MediaState.PermissionRequired -> clear(ContentUi.PermissionRequired)
                     MediaState.Connecting -> clear(ContentUi.Connecting)

@@ -1,6 +1,7 @@
 package com.otaku.lyriway
 
 import androidx.compose.runtime.mutableStateOf
+import com.otaku.lyriway.core.presentation.UiText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -19,10 +20,10 @@ class MediaScreenTest {
         var action: NowPlayingAction? = null
         compose.setContent {
             LyriWayTheme {
-                BootstrapScreen(NowPlayingState(content = ContentUi.PermissionRequired)) { action = it }
+                NowPlayingScreen(NowPlayingState(content = ContentUi.PermissionRequired)) { action = it }
             }
         }
-        compose.onNodeWithText("Open notification access").performClick()
+        compose.onNodeWithText("Open notification settings").performClick()
         compose.runOnIdle { assertEquals(NowPlayingAction.OpenSettings, action) }
     }
 
@@ -32,12 +33,44 @@ class MediaScreenTest {
             playback = PlaybackStatus.PAUSED,
             content = ContentUi.Loading
         ))
-        compose.setContent { LyriWayTheme { BootstrapScreen(media.value) {} } }
-        for (text in listOf("Signal", "Test Lab", "Paused", "Position unavailable")) {
+        compose.setContent { LyriWayTheme { NowPlayingScreen(media.value) {} } }
+        for (text in listOf("Signal", "Test Lab", "Finding lyrics")) {
             compose.onNodeWithText(text).assertIsDisplayed()
         }
         compose.runOnIdle { media.value = NowPlayingState(content = ContentUi.NoMedia) }
         compose.onNodeWithText("Signal").assertDoesNotExist()
-        compose.onNodeWithText("No active track detected").assertIsDisplayed()
+        compose.onNodeWithText("No song detected").assertIsDisplayed()
+    }
+
+    @Test fun onlyTemporaryFailureOffersRetry() {
+        val track = TrackUi("Signal", "Test Lab", null, null, null)
+        val content = mutableStateOf<ContentUi>(ContentUi.Instrumental)
+        val actions = mutableListOf<NowPlayingAction>()
+        compose.setContent {
+            LyriWayTheme {
+                NowPlayingScreen(NowPlayingState(track, content = content.value)) { actions.add(it) }
+            }
+        }
+        compose.onNodeWithText("Instrumental").assertIsDisplayed()
+        compose.onNodeWithText("Try again").assertDoesNotExist()
+        compose.runOnIdle { content.value = ContentUi.Unavailable(UiText(R.string.lyrics_disabled)) }
+        compose.onNodeWithText("Lyrics lookup is disabled in this build.").assertIsDisplayed()
+        compose.onNodeWithText("Try again").assertDoesNotExist()
+        compose.runOnIdle { content.value = ContentUi.Retryable(UiText(R.string.lyrics_offline), null) }
+        compose.onNodeWithText("Try again").performClick()
+        compose.runOnIdle { assertEquals(listOf(NowPlayingAction.Retry), actions) }
+    }
+
+    @Test fun revokedAccessClearsIdentityAndOffersSettings() {
+        val state = mutableStateOf(NowPlayingState(
+            TrackUi("Signal", "Test Lab", null, null, null), content = ContentUi.Plain("Quiet sky")
+        ))
+        compose.setContent { LyriWayTheme { NowPlayingScreen(state.value, accessRevoked = true) {} } }
+        compose.onNodeWithText("Quiet sky").assertIsDisplayed()
+        compose.runOnIdle { state.value = NowPlayingState(content = ContentUi.PermissionRequired) }
+        compose.onNodeWithText("Signal").assertDoesNotExist()
+        compose.onNodeWithText("Quiet sky").assertDoesNotExist()
+        compose.onNodeWithText("Access is off").assertIsDisplayed()
+        compose.onNodeWithText("Open notification settings").assertIsDisplayed()
     }
 }
