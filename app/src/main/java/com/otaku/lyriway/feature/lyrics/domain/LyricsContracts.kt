@@ -21,6 +21,7 @@ data class LyricsDocument(
 )
 
 sealed interface LyricsError : Error {
+    data object ProviderDisabled : LyricsError
     data object NotFound : LyricsError
     data object Ambiguous : LyricsError
     data object Malformed : LyricsError
