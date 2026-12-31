@@ -20,7 +20,8 @@ internal data class TrackUi(
     val artist: String,
     val album: String?,
     val durationMs: Long?,
-    val artworkRef: String?
+    val artworkRef: String?,
+    val identity: TrackIdentity? = null
 )
 
 internal data class LineUi(val timestampMs: Long, val text: String)
@@ -55,7 +56,7 @@ internal sealed interface NowPlayingEvent {
 
 internal fun TrackMetadata.toUi(): TrackUi? {
     if (title.isNullOrBlank() || artist.isNullOrBlank()) return null
-    return TrackUi(title, artist, album, durationMs, localArtworkRef)
+    return TrackUi(title, artist, album, durationMs, localArtworkRef, identity)
 }
 
 internal fun LyricsContent.toUi(): ContentUi = when (this) {

@@ -1,10 +1,10 @@
 <resources>
     <string name="app_name" translatable="false">LyriWay</string>
-    <string name="access_explanation">Allow notification access so LyriWay can identify the current track and playback position while this screen is visible. Android grants broad notification access. LyriWay uses media sessions and ignores notification contents.</string>
-    <string name="open_settings">Open notification access</string>
+    <string name="access_explanation">LyriWay needs notification access to identify the song playing in your music app. It uses only media details while LyriWay is open.</string>
+    <string name="open_settings">Open notification settings</string>
     <string name="settings_unavailable">Open Settings and search for Notification access.</string>
-    <string name="connecting">Waiting for Android to connect the listener…</string>
-    <string name="no_media">No active track detected</string>
+    <string name="connecting">Finding your song</string>
+    <string name="no_media">No song detected</string>
     <string name="incomplete">The player did not provide a title and artist.</string>
     <string name="playing">Playing</string>
     <string name="paused">Paused</string>
@@ -15,11 +15,30 @@
     <string name="unknown_position">Position unavailable</string>
     <string name="duration_ms">Duration: %1$d ms</string>
     <string name="refresh">Refresh snapshot</string>
-    <string name="lyrics_offline">Check your internet connection and try again.</string>
-    <string name="lyrics_missing">No lyrics found for this track.</string>
+    <string name="lyrics_offline">Check your connection and try again.</string>
+    <string name="lyrics_missing">We couldn’t find lyrics for this version of the song.</string>
     <string name="lyrics_disabled">Lyrics lookup is disabled in this build.</string>
     <string name="lyrics_limited">Too many requests. Please try again later.</string>
     <string name="lyrics_ambiguous">Could not identify the correct recording.</string>
     <string name="lyrics_invalid">The lyrics could not be read.</string>
     <string name="lyrics_temporary">The lyrics service is temporarily unavailable. Try again later.</string>
+    <string name="detecting_detail">Checking for an active music player…</string>
+    <string name="no_media_detail">Play a song in your music app, then come back here to see the lyrics.</string>
+    <string name="incomplete_title">Missing song details</string>
+    <string name="synced">Synced lyrics</string>
+    <string name="access_title">Follow the words</string>
+    <string name="revoked_title">Access is off</string>
+    <string name="revoked_detail">To see lyrics again, turn on notification access for LyriWay in Android settings.</string>
+    <string name="finding_lyrics">Finding lyrics</string>
+    <string name="finding_detail">Looking for a match for this recording…</string>
+    <string name="instrumental">Instrumental</string>
+    <string name="instrumental_detail">This recording has no vocals.</string>
+    <string name="unavailable">Lyrics unavailable</string>
+    <string name="failed_lookup">Couldn’t load lyrics</string>
+    <string name="try_again">Try again</string>
+    <string name="plain_lyrics">Plain lyrics</string>
+    <string name="browsing">Browsing lyrics</string>
+    <string name="paused_browsing">Paused · Browsing lyrics</string>
+    <string name="current_line">Current line</string>
+    <string name="rejoin">Back to current line</string>
 </resources>
