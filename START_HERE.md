@@ -7,7 +7,7 @@ The requirements and technical plan have already been specified, clarified, and 
 1. Choose the app's working name and Android application ID with Mohammed. Name clearance and public distribution are separate decisions.
 2. Create a new, empty project directory on the Mac. If you prefer, first create a fresh Kotlin/Compose Android project in Android Studio, then open that project directory in your coding agent. Do not scaffold a second project on top of it.
 3. Copy the contents of this ZIP into the root of that directory (preserve the `specs/` tree). If AGENTS.md already exists, merge rather than overwrite it. No source code is included in this pack.
-4. Open the folder as a new Codex/other coding-agent project. Confirm it can access the Android skills. Paste Prompt 01 from `IMPLEMENTATION_PROMPTS.md` and review its preflight. Approve only the authorized workspace/identity and scope.
+4. Open the folder as a new Codex/other coding-agent project. Confirm it can access the Android skills. Paste Prompt 01 from `specs/001-now-playing-lyrics/IMPLEMENTATION_PROMPTS.md` and review its preflight. Approve only the authorized workspace/identity and scope.
 5. Proceed one implementation slice at a time. Review the actual diff and test output, then move to the next prompt.
 
 ## 2. Artifacts and revision
@@ -16,7 +16,7 @@ The requirements and technical plan have already been specified, clarified, and 
 - `specs/001-now-playing-lyrics/plan.md` — v0.3, single-module Android skill-aligned plan.
 - `specs/001-now-playing-lyrics/tasks.md` — v0.2, 11 ordered tasks and acceptance mapping.
 - `AGENTS.md` — proposed repository-specific implementation guidance.
-- `IMPLEMENTATION_PROMPTS.md` — sequence of copy/paste prompts.
+- `specs/001-now-playing-lyrics/IMPLEMENTATION_PROMPTS.md` — sequence of copy/paste prompts.
 
 These are the repository-ready snapshots. The app name is intentionally not hardcoded. If we later use a different name or package, amend that project identity without changing the approved behavior. The future Android Auto and Automotive OS target does not expand Phase 1.
 
