@@ -30,6 +30,7 @@ private fun Sample(
         NowPlayingScreen(
             NowPlayingState(
                 track = track, playback = if (paused) PlaybackStatus.PAUSED else PlaybackStatus.PLAYING,
+                reportedPositionMs = (current ?: 0) * 5000L,
                 content = content, activeIndex = current, autoFollow = follow
             ),
             accessRevoked = revoked,

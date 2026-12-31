@@ -5,16 +5,21 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
+import com.otaku.lyriway.feature.lyrics.data.SessionArtwork
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
 internal fun rememberLocalArtwork(reference: String?): Painter? {
+    val bitmap = SessionArtwork.bitmapFor(reference)
+    if (bitmap != null) return remember(bitmap) { BitmapPainter(bitmap.asImageBitmap()) }
+
     val resolver = LocalContext.current.contentResolver
     return produceState<Painter?>(null, reference) {
         val uri = reference?.let(Uri::parse) ?: return@produceState

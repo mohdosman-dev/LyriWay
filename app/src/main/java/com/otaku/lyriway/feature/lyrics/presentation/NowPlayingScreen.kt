@@ -74,6 +74,7 @@ internal fun NowPlayingScreen(
             SyncedReading(
                 track, artwork, content.lines, state.activeIndex, state.autoFollow,
                 paused = state.playback == PlaybackStatus.PAUSED,
+                positionAvailable = state.reportedPositionMs != null,
                 onRejoin = { onAction(NowPlayingAction.ResumeFollow) },
                 onDrag = { onAction(NowPlayingAction.ManualScroll) }
             )

@@ -8,7 +8,7 @@ import org.koin.dsl.module
 import java.util.LinkedHashMap
 
 internal val lyricsDataModule = module {
-    single<LyricsRemoteDataSource> { LrclibRemoteDataSource(get()) }
+    single<LyricsRemoteDataSource> { LrclibRemoteDataSource(get(), "LyriWay/1.0 (https://github.com/mohdosman-dev/LyriWay)") }
     factory<LyricsMemoryDataSource> { LruLyricsMemory() }
     single<LyricsRepository> { SessionLyricsRepository(get(), get()) }
 }

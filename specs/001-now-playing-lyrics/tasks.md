@@ -98,6 +98,8 @@ Use controlled fixtures and two supported actual players with authorized test ma
 
 ## T011 — Build, privacy review and final verification
 
+**Status:** Verification complete for internal fixture testing. Full Feature 001 acceptance remains open under T010, and live lookup remains disabled. See [acceptance evidence](acceptance.md).
+
 **Depends on:** T010.
 
 Run clean builds and all configured test entry points. Review permissions, network data, cancellation, in-memory cache clearance, logs, accessibility and actual screen behavior. Check current provider license/content terms and applicable distribution rules before public deployment. Keep all Phase 2/3 features out of the release. Archive acceptance evidence and known player limitations; no app-store upload or publication is authorized by this task list.

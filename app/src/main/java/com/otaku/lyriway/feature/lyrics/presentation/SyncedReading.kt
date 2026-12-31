@@ -35,10 +35,12 @@ internal fun SyncedReading(
     current: Int?,
     follow: Boolean,
     paused: Boolean = false,
+    positionAvailable: Boolean = true,
     onRejoin: () -> Unit = {},
     onDrag: () -> Unit
 ) {
     val mode = when {
+        !positionAvailable -> R.string.unknown_position
         paused && !follow -> R.string.paused_browsing
         !follow -> R.string.browsing
         paused -> R.string.paused

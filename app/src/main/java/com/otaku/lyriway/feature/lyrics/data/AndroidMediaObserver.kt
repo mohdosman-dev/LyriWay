@@ -3,6 +3,8 @@ package com.otaku.lyriway.feature.lyrics.data
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
+import java.util.UUID
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
@@ -31,6 +33,25 @@ import org.koin.dsl.module
 internal val mediaDataModule = module {
     single { ListenerConnection() }
     single<MediaObserver> { AndroidMediaObserver(androidContext(), get()) }
+}
+
+// Accessed on the main thread by the visible observer and Compose root.
+internal object SessionArtwork {
+    private var entry: Pair<String, Bitmap>? = null
+
+    fun referenceFor(bitmap: Bitmap): String {
+        entry?.takeIf { it.second === bitmap }?.let { return it.first }
+        val reference = "bitmap:${UUID.randomUUID()}"
+        entry = reference to bitmap
+        return reference
+    }
+
+    fun bitmapFor(reference: String?): Bitmap? =
+        entry?.takeIf { it.first == reference }?.second
+
+    fun clear(reference: String?) {
+        if (entry?.first == reference) entry = null
+    }
 }
 
 internal class AndroidMediaObserver(
@@ -76,6 +97,8 @@ internal class AndroidMediaObserver(
         private val publish: (MediaState) -> Unit
     ) {
         private var active = true
+        private var artworkReference: String? = null
+        private val metadata = mutableMapOf<MediaController, MediaMetadata?>()
         private val callbacks = mutableMapOf<MediaController, MediaController.Callback>()
         private val sessionsChanged = MediaSessionManager.OnActiveSessionsChangedListener {
             guarded { replace(manager.getActiveSessions(component)) }
@@ -108,12 +131,19 @@ internal class AndroidMediaObserver(
                         if (callbacks[controller] === this) guarded { readCurrent() }
                     }
 
-                    override fun onMetadataChanged(metadata: MediaMetadata?) = refresh()
+                    override fun onMetadataChanged(metadata: MediaMetadata?) {
+                        if (callbacks[controller] !== this) return
+                        guarded {
+                            this@VisibleSession.metadata[controller] = metadata
+                            readCurrent()
+                        }
+                    }
                     override fun onPlaybackStateChanged(state: PlaybackState?) = refresh()
                     override fun onSessionDestroyed() {
                         if (callbacks[controller] !== this) return
                         guarded {
                             callbacks.remove(controller)
+                            metadata.remove(controller)
                             controller.unregisterCallback(this)
                             readCurrent()
                         }
@@ -121,12 +151,26 @@ internal class AndroidMediaObserver(
                 }
                 callbacks[controller] = callback
                 controller.registerCallback(callback, handler)
+                metadata[controller] = controller.metadata
             }
             readCurrent()
         }
 
         private fun readCurrent() {
-            publish(selectSession(callbacks.keys.map { it.snapshot() }))
+            val snapshots = metadata.map { (controller, info) -> controller.snapshot(info) to info }
+            val current = selectSession(snapshots.map { it.first })
+            val bitmap = (current as? MediaState.Current)?.let { selected ->
+                snapshots.first { it.first === selected.snapshot }.second?.coverBitmap()
+            }
+            val nextReference = bitmap?.let(SessionArtwork::referenceFor)
+            if (artworkReference != nextReference) SessionArtwork.clear(artworkReference)
+            artworkReference = nextReference
+            publish(if (current is MediaState.Current && nextReference != null) {
+                val snapshot = current.snapshot
+                MediaState.Current(snapshot.copy(track = snapshot.track.copy(localArtworkRef = nextReference)))
+            } else {
+                current
+            })
         }
 
         private fun clearControllers() {
@@ -138,11 +182,14 @@ internal class AndroidMediaObserver(
                 }
             }
             callbacks.clear()
+            metadata.clear()
         }
 
         fun stop() {
             if (!active) return
             active = false
+            SessionArtwork.clear(artworkReference)
+            artworkReference = null
             try {
                 manager.removeOnActiveSessionsChangedListener(sessionsChanged)
             } catch (_: SecurityException) {
@@ -154,9 +201,13 @@ internal class AndroidMediaObserver(
     }
 }
 
-private fun MediaController.snapshot(): PlaybackSnapshot {
+private fun MediaMetadata.coverBitmap(): Bitmap? =
+    getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+        ?: getBitmap(MediaMetadata.METADATA_KEY_ART)
+        ?: getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+
+private fun MediaController.snapshot(info: MediaMetadata?): PlaybackSnapshot {
     val playback = playbackState
-    val info = metadata
     fun text(key: String) = info?.getText(key)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
     val track = TrackMetadata(
         sessionId = "$packageName:${sessionToken.hashCode()}",
@@ -165,7 +216,11 @@ private fun MediaController.snapshot(): PlaybackSnapshot {
         artist = text(MediaMetadata.METADATA_KEY_ARTIST),
         album = text(MediaMetadata.METADATA_KEY_ALBUM),
         durationMs = info?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 },
-        localArtworkRef = text(MediaMetadata.METADATA_KEY_ALBUM_ART_URI)?.takeIf { it.startsWith("content://") }
+        localArtworkRef = sequenceOf(
+            MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
+            MediaMetadata.METADATA_KEY_ART_URI,
+            MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI
+        ).mapNotNull(::text).firstOrNull { it.startsWith("content://") }
     )
     val status = when (playback?.state) {
         PlaybackState.STATE_PLAYING -> PlaybackStatus.PLAYING

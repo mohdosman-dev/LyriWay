@@ -59,7 +59,7 @@ class ReadingTest {
         val lines = List(120) { LineUi(it * 5000L, "Line $it") }
         val state = mutableStateOf(NowPlayingState(
             TrackUi("Signal", "Lab", null, null, null), PlaybackStatus.PAUSED,
-            content = ContentUi.Timed(lines), activeIndex = 1
+            reportedPositionMs = 5000L, content = ContentUi.Timed(lines), activeIndex = 1
         ))
         compose.setContent {
             LyriWayTheme {
@@ -79,6 +79,20 @@ class ReadingTest {
         compose.onNodeWithText("Line 119").assertIsSelected().assertIsDisplayed()
         compose.onNodeWithText("Paused").assertIsDisplayed()
         compose.onNodeWithText("Back to current line").assertDoesNotExist()
+    }
+
+    @Test fun unavailablePositionKeepsTimedLyricsReadable() {
+        compose.setContent {
+            LyriWayTheme {
+                NowPlayingScreen(NowPlayingState(
+                    track = TrackUi("Signal", "Lab", null, null, null),
+                    content = ContentUi.Timed(listOf(LineUi(5000L, "First signal")))
+                )) {}
+            }
+        }
+        compose.onNodeWithText("Position unavailable").assertIsDisplayed()
+        compose.onNodeWithText("First signal").assertIsDisplayed()
+        compose.onAllNodes(isSelected()).assertCountEquals(0)
     }
 
     @Test fun plainTextScrollsWithoutTimingOrRejoin() {
