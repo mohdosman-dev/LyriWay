@@ -25,20 +25,24 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.otaku.lyriway.R
 import com.otaku.lyriway.core.designsystem.LyriWayTheme
-import com.otaku.lyriway.feature.lyrics.domain.MediaState
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.otaku.lyriway.feature.lyrics.domain.PlaybackStatus
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
-internal fun BootstrapRoot(viewModel: BootstrapViewModel = koinViewModel()) {
+internal fun BootstrapRoot(viewModel: NowPlayingViewModel = koinViewModel()) {
+    LifecycleStartEffect(viewModel) {
+        viewModel.onAction(NowPlayingAction.VisibilityChanged(true))
+        onStopOrDispose { viewModel.onAction(NowPlayingAction.VisibilityChanged(false)) }
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        viewModel.onAction(BootstrapAction.REFRESH)
+        viewModel.onAction(NowPlayingAction.Refresh)
     }
     LaunchedEffect(viewModel, settings) {
         viewModel.events.collect { event ->
-            if (event == BootstrapEvent.OPEN_SETTINGS) {
+            if (event == NowPlayingEvent.OpenSettings) {
                 try {
                     settings.launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 } catch (_: ActivityNotFoundException) {
@@ -51,43 +55,42 @@ internal fun BootstrapRoot(viewModel: BootstrapViewModel = koinViewModel()) {
 }
 
 @Composable
-internal fun BootstrapScreen(state: BootstrapState, onAction: (BootstrapAction) -> Unit) {
+internal fun BootstrapScreen(state: NowPlayingState, onAction: (NowPlayingAction) -> Unit) {
     Surface(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(stringResource(state.titleRes), style = MaterialTheme.typography.headlineLarge)
-            when (val media = state.media) {
-                MediaState.PermissionRequired -> {
-                    Text(stringResource(R.string.access_explanation))
-                    Button(onClick = { onAction(BootstrapAction.OPEN_SETTINGS) }) {
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
+            when (state.content) {
+                ContentUi.PermissionRequired -> {
+                    Text(stringResource(ContentUi.PermissionRequired.explanation.id))
+                    Button(onClick = { onAction(NowPlayingAction.OpenSettings) }) {
                         Text(stringResource(R.string.open_settings))
                     }
                 }
-                MediaState.Connecting -> Text(stringResource(R.string.connecting))
-                MediaState.NoMedia -> Text(stringResource(R.string.no_media))
-                MediaState.InsufficientMetadata -> Text(stringResource(R.string.incomplete))
-                is MediaState.Current -> {
-                    val snapshot = media.snapshot
-                    Text(snapshot.track.title.orEmpty(), style = MaterialTheme.typography.titleLarge)
-                    Text(snapshot.track.artist.orEmpty())
-                    snapshot.track.album?.let { Text(it) }
-                    Text(stringResource(when (snapshot.status) {
+                ContentUi.Connecting -> Text(stringResource(R.string.connecting))
+                ContentUi.NoMedia -> Text(stringResource(R.string.no_media))
+                ContentUi.InsufficientMetadata -> Text(stringResource(R.string.incomplete))
+                else -> state.track?.let { track ->
+                    Text(track.title, style = MaterialTheme.typography.titleLarge)
+                    Text(track.artist)
+                    track.album?.let { Text(it) }
+                    Text(stringResource(when (state.playback) {
                         PlaybackStatus.PLAYING -> R.string.playing
                         PlaybackStatus.PAUSED -> R.string.paused
                         PlaybackStatus.BUFFERING -> R.string.buffering
                         PlaybackStatus.STOPPED -> R.string.stopped
-                        PlaybackStatus.UNKNOWN -> R.string.unknown
+                        PlaybackStatus.UNKNOWN, null -> R.string.unknown
                     }))
-                    Text(snapshot.positionMs?.let { stringResource(R.string.position_ms, it) }
+                    Text(state.reportedPositionMs?.let { stringResource(R.string.position_ms, it) }
                         ?: stringResource(R.string.unknown_position))
-                    snapshot.track.durationMs?.let { Text(stringResource(R.string.duration_ms, it)) }
+                    track.durationMs?.let { Text(stringResource(R.string.duration_ms, it)) }
                 }
             }
-            if (state.media != MediaState.PermissionRequired) {
-                Button(onClick = { onAction(BootstrapAction.REFRESH) }) {
+            if (state.content != ContentUi.PermissionRequired) {
+                Button(onClick = { onAction(NowPlayingAction.Refresh) }) {
                     Text(stringResource(R.string.refresh))
                 }
             }
@@ -98,5 +101,5 @@ internal fun BootstrapScreen(state: BootstrapState, onAction: (BootstrapAction) 
 @Preview
 @Composable
 private fun BootstrapPreview() {
-    LyriWayTheme { BootstrapScreen(BootstrapState(MediaState.PermissionRequired)) {} }
+    LyriWayTheme { BootstrapScreen(NowPlayingState(content = ContentUi.PermissionRequired)) {} }
 }
